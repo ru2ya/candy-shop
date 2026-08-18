@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CartProvider } from './context/CartContext'
+import { CatalogProvider } from './context/CatalogContext'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
 import { ScrollToTop } from './components/ScrollToTop'
@@ -9,6 +10,7 @@ import { Loader } from './components/Loader'
 import { PageTransition } from './components/PageTransition'
 import { EASE } from './lib/animations'
 import { initSmoothScroll } from './lib/scroll'
+import { isAdminAuthed } from './lib/adminAuth'
 
 const Home = lazy(() => import('./pages/Home').then((m) => ({ default: m.Home })))
 const Shop = lazy(() => import('./pages/Shop').then((m) => ({ default: m.Shop })))
@@ -20,8 +22,23 @@ const Checkout = lazy(() => import('./pages/Checkout').then((m) => ({ default: m
 const Confirmation = lazy(() =>
   import('./pages/Confirmation').then((m) => ({ default: m.Confirmation })),
 )
-const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })))
 const Contact = lazy(() => import('./pages/Contact').then((m) => ({ default: m.Contact })))
+const AdminLogin = lazy(() =>
+  import('./pages/admin/AdminLogin').then((m) => ({ default: m.AdminLogin })),
+)
+const AdminProducts = lazy(() =>
+  import('./pages/admin/AdminProducts').then((m) => ({ default: m.AdminProducts })),
+)
+const AdminCategories = lazy(() =>
+  import('./pages/admin/AdminCategories').then((m) => ({ default: m.AdminCategories })),
+)
+const AdminOrders = lazy(() =>
+  import('./pages/admin/AdminOrders').then((m) => ({ default: m.AdminOrders })),
+)
+
+function AdminGate({ children }: { children: React.ReactNode }) {
+  return isAdminAuthed() ? <>{children}</> : <AdminLogin />
+}
 
 function PageLoader() {
   return (
@@ -36,6 +53,7 @@ function PageLoader() {
 
 function Shell() {
   const location = useLocation()
+  const isAdmin = location.pathname.startsWith('/admin')
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -61,7 +79,7 @@ function Shell() {
         >
           <ScrollToTop />
           <div className="flex min-h-screen flex-col">
-            <Header />
+            {!isAdmin && <Header />}
             <Suspense fallback={<PageLoader />}>
               <AnimatePresence mode="wait">
                 <Routes location={location} key={location.pathname}>
@@ -114,19 +132,43 @@ function Shell() {
                   }
                 />
                 <Route
-                  path="/about"
-                  element={
-                    <PageTransition>
-                      <About />
-                    </PageTransition>
-                  }
-                />
-                <Route
                   path="/contact"
                   element={
                     <PageTransition>
                       <Contact />
                     </PageTransition>
+                  }
+                />
+                <Route
+                  path="/admin"
+                  element={
+                    <AdminGate>
+                      <Navigate to="/admin/products" replace />
+                    </AdminGate>
+                  }
+                />
+                <Route
+                  path="/admin/products"
+                  element={
+                    <AdminGate>
+                      <AdminProducts />
+                    </AdminGate>
+                  }
+                />
+                <Route
+                  path="/admin/categories"
+                  element={
+                    <AdminGate>
+                      <AdminCategories />
+                    </AdminGate>
+                  }
+                />
+                <Route
+                  path="/admin/orders"
+                  element={
+                    <AdminGate>
+                      <AdminOrders />
+                    </AdminGate>
                   }
                 />
                 <Route
@@ -140,7 +182,7 @@ function Shell() {
               </Routes>
               </AnimatePresence>
             </Suspense>
-            <Footer />
+            {!isAdmin && <Footer />}
           </div>
         </motion.div>
       )}
@@ -151,9 +193,11 @@ function Shell() {
 export default function App() {
   return (
     <BrowserRouter>
-      <CartProvider>
-        <Shell />
-      </CartProvider>
+      <CatalogProvider>
+        <CartProvider>
+          <Shell />
+        </CartProvider>
+      </CatalogProvider>
     </BrowserRouter>
   )
 }

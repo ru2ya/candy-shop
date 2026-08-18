@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { BsSearch } from 'react-icons/bs'
-import { CATEGORIES, CATEGORY_MAP, PRODUCTS, type CategoryId } from '../data/products'
 import { ProductCard } from '../components/ProductCard'
 import { Reveal } from '../components/Reveal'
 import { Stagger, StaggerItem } from '../components/Stagger'
+import { useCatalog } from '../context/CatalogContext'
 import { cn } from '../lib/cn'
 
 type SortKey = 'featured' | 'price-asc' | 'price-desc' | 'rating'
@@ -17,19 +17,20 @@ const SORT_OPTIONS: { key: SortKey; label: string }[] = [
 ]
 
 export function Shop() {
+  const { products: catalogProducts, categories, categoryMap } = useCatalog()
   const [params, setParams] = useSearchParams()
-  const category = (params.get('category') as CategoryId | null) ?? 'all'
+  const category = params.get('category') ?? 'all'
   const [sort, setSort] = useState<SortKey>('featured')
   const [query, setQuery] = useState('')
 
-  const setCategory = (value: CategoryId | 'all') => {
+  const setCategory = (value: string) => {
     if (value === 'all') params.delete('category')
     else params.set('category', value)
     setParams(params, { replace: true })
   }
 
   const products = useMemo(() => {
-    const list = PRODUCTS.filter((p) => {
+    const list = catalogProducts.filter((p) => {
       if (category !== 'all' && p.category !== category) return false
       if (query.trim()) {
         const q = query.toLowerCase()
@@ -39,7 +40,8 @@ export function Shop() {
       return true
     })
     const sorted = [...list]
-    const defaultPrice = (p: (typeof PRODUCTS)[number]) => p.sizes[0].price
+    const defaultPrice = (p: (typeof catalogProducts)[number]) =>
+      p.weighted ? p.pricePer100g ?? 0 : p.sizes[0].price
     switch (sort) {
       case 'price-asc':
         sorted.sort((a, b) => defaultPrice(a) - defaultPrice(b))
@@ -54,9 +56,9 @@ export function Shop() {
         sorted.sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false))
     }
     return sorted
-  }, [category, sort, query])
+  }, [catalogProducts, category, sort, query])
 
-  const activeCategory = category === 'all' ? null : (CATEGORY_MAP[category as CategoryId] ?? null)
+  const activeCategory = category === 'all' ? null : categoryMap[category] ?? null
 
   return (
     <main>
@@ -93,7 +95,7 @@ export function Shop() {
             >
               <BsSearch /> Tout
             </button>
-            {CATEGORIES.map((c) => {
+            {categories.map((c) => {
               const Icon = c.icon
               return (
                 <button

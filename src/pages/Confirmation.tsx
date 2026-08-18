@@ -2,7 +2,8 @@ import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { BsCheckCircleFill, BsReceipt, BsTruck, BsCartFill } from 'react-icons/bs'
 import { MdStorefront } from 'react-icons/md'
-import { formatPrice, getProduct } from '../data/products'
+import { formatPrice } from '../data/products'
+import { useCatalog } from '../context/CatalogContext'
 import { Confetti } from '../components/Confetti'
 import { Reveal } from '../components/Reveal'
 
@@ -10,7 +11,7 @@ interface OrderRecord {
   number: string
   placedAt: string
   customer: { name: string; email: string; fulfillment: string }
-  lines: { productId: string; sizeId: string; flavorId: string; qty: number }[]
+  lines: { productId: string; sizeId: string; flavorId: string; qty: number; grams?: number }[]
   total: number
 }
 
@@ -27,6 +28,7 @@ function load(orderNumber: string): OrderRecord | null {
 
 export function Confirmation() {
   const { orderNumber } = useParams()
+  const { getProduct } = useCatalog()
   const order = useMemo(() => load(orderNumber ?? ''), [orderNumber])
 
   if (!order) {
@@ -120,10 +122,16 @@ export function Confirmation() {
               const product = getProduct(line.productId)
               if (!product) return null
               const size = product.sizes.find((s) => s.id === line.sizeId)
-              const price = size?.price ?? 0
+              const weighted = Boolean(product.weighted)
+              const price = weighted
+                ? Math.round(((line.grams ?? 0) * (product.pricePer100g ?? 0)) / 100)
+                : size?.price ?? 0
               const Icon = product.icon
               return (
-                <li key={`${line.productId}-${line.sizeId}`} className="flex items-center gap-3">
+                <li
+                  key={`${line.productId}-${line.sizeId}-${line.grams ?? ''}`}
+                  className="flex items-center gap-3"
+                >
                   <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-roast-200 via-roast-100 to-amber-200 text-2xl text-roast-700">
                     {product.image ? (
                       <img
@@ -138,7 +146,9 @@ export function Confirmation() {
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-cocoa">{product.name}</p>
                     <p className="text-xs text-cocoa-soft">
-                      {size?.label} × {line.qty}
+                      {weighted
+                        ? `${line.grams}g ${line.flavorId ? `· ${product.flavors.find((f) => f.id === line.flavorId)?.label ?? ''}` : ''}`
+                        : `${size?.label} × ${line.qty}`}
                     </p>
                   </div>
                   <span className="text-sm font-bold text-cocoa">{formatPrice(price * line.qty)}</span>
@@ -152,7 +162,7 @@ export function Confirmation() {
               Total à payer à la récupération
             </span>
             <span className="font-display text-2xl font-extrabold text-roast-600">
-              {formatPrice(order.total + (order.customer.fulfillment === 'delivery' ? 4.5 : 0))}
+              {formatPrice(order.total + (order.customer.fulfillment === 'delivery' ? 608 : 0))}
             </span>
           </div>
         </div>

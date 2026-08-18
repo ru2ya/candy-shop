@@ -8,7 +8,6 @@ import { Marquee } from './Marquee'
 const NAV = [
   { to: '/', label: 'Accueil' },
   { to: '/shop', label: 'Boutique' },
-  { to: '/about', label: 'À propos' },
   { to: '/contact', label: 'Contact' },
 ]
 

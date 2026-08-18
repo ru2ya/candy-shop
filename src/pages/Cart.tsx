@@ -78,18 +78,26 @@ export function Cart() {
                 <p className="mt-1 font-display font-bold text-roast-600">
                   {formatPrice(line.lineTotal)}
                   <span className="ml-2 text-xs font-semibold text-cocoa-soft">
-                    {formatPrice(line.unitPrice)} chacun
+                    {line.grams
+                      ? `à ${formatPrice(line.pricePer100g ?? 0)} / 100g`
+                      : `${formatPrice(line.unitPrice)} chacun`}
                   </span>
                 </p>
               </div>
 
               <div className="flex items-center gap-3">
-                <QuantityPicker
-                  size="sm"
-                  value={line.qty}
-                  onChange={(v) => setQty(line.key, v)}
-                  min={0}
-                />
+                {line.grams ? (
+                  <span className="rounded-2xl bg-roast-50 px-4 py-2.5 font-display text-sm font-bold text-cocoa">
+                    {line.grams} g
+                  </span>
+                ) : (
+                  <QuantityPicker
+                    size="sm"
+                    value={line.qty}
+                    onChange={(v) => setQty(line.key, v)}
+                    min={0}
+                  />
+                )}
                 <button
                   type="button"
                   onClick={() => remove(line.key)}

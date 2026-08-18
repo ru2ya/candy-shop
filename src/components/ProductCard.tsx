@@ -1,6 +1,8 @@
-import { BsCartFill, BsArrowRight } from 'react-icons/bs'
-import { CATEGORY_MAP, formatPrice, type Product } from '../data/products'
+import { useState } from 'react'
+import { BsCartFill, BsArrowRight, BsCheck2 } from 'react-icons/bs'
+import { formatPrice, WEIGHT_DEFAULT_GRAMS, WEIGHT_SIZE_ID, type Product } from '../data/products'
 import { useCart } from '../context/CartContext'
+import { useCatalog } from '../context/CatalogContext'
 import { ProductImage } from './ProductImage'
 import { Link } from 'react-router-dom'
 import { cn } from '../lib/cn'
@@ -12,15 +14,26 @@ interface ProductCardProps {
 
 export function ProductCard({ product, className }: ProductCardProps) {
   const { add } = useCart()
+  const { categoryMap } = useCatalog()
+  const [added, setAdded] = useState(false)
+  const weighted = Boolean(product.weighted)
   const defaultSize = product.sizes[0]
   const defaultFlavor = product.flavors[0]
-  const categoryLabel = CATEGORY_MAP[product.category]?.label ?? product.category
+  const categoryLabel = categoryMap[product.category]?.label ?? product.category
+
+  const quickAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault()
+    if (weighted) add(product, WEIGHT_SIZE_ID, defaultFlavor.id, 1, WEIGHT_DEFAULT_GRAMS)
+    else add(product, defaultSize.id, defaultFlavor.id)
+    setAdded(true)
+    window.setTimeout(() => setAdded(false), 1400)
+  }
 
   return (
     <Link
       to={`/product/${product.id}`}
       className={cn(
-        'group relative flex flex-col overflow-hidden rounded-3xl border-2 border-roast-100 bg-white shadow-soft transition duration-300 hover:-translate-y-1.5 hover:shadow-candy',
+        'group relative flex h-full w-full flex-col overflow-hidden rounded-3xl border-2 border-roast-100 bg-white shadow-soft transition duration-300 hover:-translate-y-1.5 hover:shadow-candy',
         className,
       )}
     >
@@ -40,13 +53,23 @@ export function ProductCard({ product, className }: ProductCardProps) {
         <button
           type="button"
           aria-label={`Ajouter ${product.name} au panier`}
-          onClick={(e) => {
-            e.preventDefault()
-            add(product, defaultSize.id, defaultFlavor.id)
-          }}
-          className="absolute bottom-3 right-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-roast-600 text-xl text-white shadow-candy transition duration-300 hover:bg-roast-700 hover:animate-rubber active:scale-90"
+          onClick={quickAdd}
+          className={cn(
+            'absolute bottom-3 right-3 flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2.5 font-display text-sm font-bold shadow-candy transition duration-300 active:scale-90',
+            added
+              ? 'bg-emerald-500 text-white'
+              : 'bg-roast-600 text-white hover:bg-roast-700 hover:animate-rubber',
+          )}
         >
-          <BsCartFill />
+          {added ? (
+            <>
+              <BsCheck2 /> Ajouté
+            </>
+          ) : (
+            <>
+              <BsCartFill /> Ajouter
+            </>
+          )}
         </button>
       </div>
 
@@ -56,15 +79,19 @@ export function ProductCard({ product, className }: ProductCardProps) {
             {categoryLabel}
           </span>
         </div>
-        <h3 className="font-display text-lg font-bold leading-snug text-cocoa transition group-hover:text-roast-600">
+        <h3 className="line-clamp-2 font-display text-lg font-bold leading-snug text-cocoa transition group-hover:text-roast-600">
           {product.name}
         </h3>
         <p className="line-clamp-2 text-sm text-cocoa-soft">{product.tagline}</p>
         <div className="mt-auto flex items-end justify-between pt-2">
           <div>
-            <p className="text-[11px] font-semibold text-cocoa-soft">{defaultSize.label}</p>
+            <p className="text-[11px] font-semibold text-cocoa-soft">
+              {weighted ? 'Vendu au poids' : defaultSize.label}
+            </p>
             <p className="font-display text-xl font-bold text-roast-600">
-              {formatPrice(defaultSize.price)}
+              {weighted
+                ? `${formatPrice(product.pricePer100g ?? 0)} / 100g`
+                : formatPrice(defaultSize.price)}
             </p>
           </div>
           <span className="flex items-center gap-1 text-xs font-bold text-roast-500 opacity-0 transition group-hover:opacity-100">

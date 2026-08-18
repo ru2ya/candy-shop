@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { BsInstagram, BsTiktok } from 'react-icons/bs'
-import { CATEGORIES } from '../data/products'
+import { useCatalog } from '../context/CatalogContext'
 import { Reveal } from './Reveal'
 import { cn } from '../lib/cn'
 
@@ -20,6 +20,7 @@ const SOCIALS = [
 ]
 
 export function Footer() {
+  const { categories } = useCatalog()
   return (
     <footer className="mt-auto border-t-2 border-roast-100 bg-gradient-to-b from-cream to-roast-100">
       <Reveal direction="up" amount={0.05}>
@@ -47,7 +48,7 @@ export function Footer() {
             Boutique
           </h3>
           <ul className="mt-4 space-y-2">
-            {CATEGORIES.map((c) => (
+            {categories.map((c) => (
               <li key={c.id}>
                 <Link
                   to={`/shop?category=${c.id}`}
@@ -69,7 +70,6 @@ export function Footer() {
               { to: '/', label: 'Accueil' },
               { to: '/shop', label: 'Tous les snacks' },
               { to: '/cart', label: 'Votre panier' },
-              { to: '/about', label: 'Notre histoire' },
               { to: '/contact', label: 'Contact' },
             ].map((l) => (
               <li key={l.to}>
@@ -112,9 +112,11 @@ export function Footer() {
         </div>
         </div>
 
-        <div className="border-t border-roast-200/60 px-6 py-5 text-center text-xs text-cocoa-soft">
-          © {new Date().getFullYear()} BRNUTS Snack Co. — Tous droits réservés. Croquez
-          responsablement.
+        <div className="flex flex-col items-center gap-2 border-t border-roast-200/60 px-6 py-5 text-center text-xs text-cocoa-soft">
+          <p>© {new Date().getFullYear()} BRNUTS Snack Co. — Tous droits réservés. Croquez responsablement.</p>
+          <Link to="/admin" className="font-bold text-cocoa-soft/70 transition hover:text-roast-600">
+            Espace admin
+          </Link>
         </div>
       </Reveal>
     </footer>

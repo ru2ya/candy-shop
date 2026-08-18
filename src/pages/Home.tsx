@@ -5,7 +5,7 @@ import { gsap } from '../lib/scroll'
 import { EASE, staggerContainer, lineReveal } from '../lib/animations'
 import { BsCartFill, BsChevronDown, BsClock } from 'react-icons/bs'
 import { GiPeanut, GiChiliPepper, GiChipsBag, GiSodaCan, GiGiftTrap } from 'react-icons/gi'
-import { CATEGORIES, getFeatured } from '../data/products'
+import { useCatalog } from '../context/CatalogContext'
 import { ProductCard } from '../components/ProductCard'
 import { Reveal } from '../components/Reveal'
 import { Stagger, StaggerItem } from '../components/Stagger'
@@ -24,6 +24,7 @@ const HERO_CHIPS = [
 ]
 
 export function Home() {
+  const { categories, getFeatured } = useCatalog()
   const featured = getFeatured()
   const heroRef = useRef<HTMLElement>(null)
 
@@ -135,12 +136,6 @@ export function Home() {
               >
                 <BsCartFill /> Commander sur place
               </Link>
-              <Link
-                to="/about"
-                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-8 py-4 font-display text-lg font-bold text-white backdrop-blur transition duration-300 hover:bg-white/20 active:scale-95"
-              >
-                Notre histoire
-              </Link>
             </motion.div>
 
             <motion.div
@@ -221,7 +216,7 @@ export function Home() {
           </Link>
         </Reveal>
         <Stagger className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-4" stagger={0.07}>
-          {CATEGORIES.map((c) => {
+          {categories.map((c) => {
             const Icon = c.icon
             return (
               <StaggerItem key={c.id}>
@@ -273,59 +268,72 @@ export function Home() {
       {/* How pickup works */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <Reveal>
-          <div className="overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-roast-200 via-cream to-amber-100 p-8 shadow-candy sm:p-12">
-            <h2 className="text-center font-display text-3xl font-extrabold text-cocoa sm:text-4xl">
-              Comment fonctionne le retrait
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-center text-cocoa-soft">
-              Pas de file d'attente. Commandez en ligne, passez, et dégustez votre croquant.
-            </p>
-            <Stagger
-              className="mt-10 grid gap-6 sm:grid-cols-3"
-              stagger={0.12}
-              amount={0.3}
-              delay={0.1}
-            >
-              {[
-                {
-                  icon: BsCartFill,
-                  title: '1. Remplissez votre panier',
-                  text: 'Choisissez vos noix, Takis, chips et une boisson fraîche. Modifiez autant de fois que vous voulez.',
-                },
-                {
-                  icon: BsClock,
-                  title: '2. Commandez pour retrait',
-                  text: 'Donnez-nous les détails — nom, téléphone et heure. Aucun paiement en ligne requis.',
-                },
-                {
-                  icon: GiGiftTrap,
-                  title: '3. Récupérez et partez',
-                  text: 'On emballe votre sac frais et il vous attend. Croquez !',
-                },
-              ].map((s) => {
-                const Icon = s.icon
-                return (
-                  <StaggerItem key={s.title}>
-                    <div className="rounded-3xl border-2 border-white/80 bg-white/70 p-6 text-center shadow-soft backdrop-blur transition hover:scale-105">
-                      <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-roast-600 to-roast-500 text-3xl text-white shadow-candy">
-                        <Icon />
-                      </span>
-                      <h3 className="mt-4 font-display text-xl font-bold text-cocoa">
-                        {s.title}
-                      </h3>
-                      <p className="mt-2 text-sm text-cocoa-soft">{s.text}</p>
-                    </div>
-                  </StaggerItem>
-                )
-              })}
-            </Stagger>
-            <div className="mt-10 text-center">
-              <Link
-                to="/shop"
-                className="inline-block rounded-full bg-roast-700 px-10 py-4 font-display text-lg font-bold text-white shadow-candy transition duration-300 hover:-translate-y-0.5 hover:bg-roast-800 active:scale-95"
+          <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-roast-900 via-roast-800 to-roast-700 px-6 py-14 shadow-candy sm:px-12 sm:py-16">
+            <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-amber-500/20 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-roast-500/40 blur-3xl" />
+
+            <div className="relative">
+              <p className="text-center font-display text-sm font-extrabold uppercase tracking-[0.2em] text-amber-400">
+                Simple comme bonjour
+              </p>
+              <h2 className="mt-2 text-center font-display text-3xl font-extrabold text-white sm:text-4xl">
+                Comment fonctionne le retrait
+              </h2>
+              <p className="mx-auto mt-3 max-w-xl text-center text-white/70">
+                Pas de file d'attente. Commandez en ligne, passez, et dégustez votre croquant.
+              </p>
+
+              <Stagger
+                className="mt-12 grid gap-6 sm:grid-cols-3"
+                stagger={0.12}
+                amount={0.3}
+                delay={0.1}
               >
-                Lancer votre commande →
-              </Link>
+                {[
+                  {
+                    icon: BsCartFill,
+                    title: '1. Remplissez votre panier',
+                    text: 'Choisissez vos noix, Takis, chips et une boisson fraîche. Modifiez autant de fois que vous voulez.',
+                  },
+                  {
+                    icon: BsClock,
+                    title: '2. Commandez pour retrait',
+                    text: 'Donnez-nous les détails — nom, téléphone et heure. Aucun paiement en ligne requis.',
+                  },
+                  {
+                    icon: GiGiftTrap,
+                    title: '3. Récupérez et partez',
+                    text: 'On emballe votre sac frais et il vous attend. Croquez !',
+                  },
+                ].map((s, i) => {
+                  const Icon = s.icon
+                  return (
+                    <StaggerItem key={s.title}>
+                      <div className="group relative h-full rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur transition duration-300 hover:-translate-y-1.5 hover:border-amber-400/40 hover:bg-white/10 hover:shadow-candy">
+                        <span className="pointer-events-none absolute -top-3 right-6 font-display text-6xl font-extrabold text-white/10 transition group-hover:text-amber-400/30">
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
+                        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-300 text-2xl text-roast-900 shadow-candy">
+                          <Icon />
+                        </span>
+                        <h3 className="mt-5 font-display text-xl font-bold text-white">
+                          {s.title}
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-white/70">{s.text}</p>
+                      </div>
+                    </StaggerItem>
+                  )
+                })}
+              </Stagger>
+
+              <div className="mt-12 flex justify-center">
+                <Link
+                  to="/shop"
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-amber-300 px-10 py-4 font-display text-lg font-bold text-roast-900 shadow-candy transition duration-300 hover:-translate-y-0.5 hover:shadow-lift active:scale-95"
+                >
+                  <BsCartFill /> Lancer votre commande
+                </Link>
+              </div>
             </div>
           </div>
         </Reveal>

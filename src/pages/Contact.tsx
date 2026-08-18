@@ -1,32 +1,9 @@
-import { useState, type FormEvent } from 'react'
-import { BsGeoAlt, BsClock, BsTelephone, BsChatDots, BsCheckCircleFill } from 'react-icons/bs'
+import { BsGeoAlt, BsClock, BsTelephone } from 'react-icons/bs'
 import { MdStorefront } from 'react-icons/md'
 import { Reveal } from '../components/Reveal'
 import { cn } from '../lib/cn'
 
-interface ContactForm {
-  name: string
-  email: string
-  subject: string
-  message: string
-}
-
-const EMPTY: ContactForm = { name: '', email: '', subject: '', message: '' }
-
 export function Contact() {
-  const [form, setForm] = useState<ContactForm>(EMPTY)
-  const [sent, setSent] = useState(false)
-
-  const set = <K extends keyof ContactForm>(key: K, value: ContactForm[K]) =>
-    setForm((f) => ({ ...f, [key]: value }))
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    setSent(true)
-    setForm(EMPTY)
-    window.setTimeout(() => setSent(false), 4000)
-  }
-
   return (
     <main>
       <section className="border-b-2 border-roast-100 bg-gradient-to-r from-roast-100 via-amber-100 to-emerald-100">
@@ -45,80 +22,23 @@ export function Contact() {
 
       <section className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_360px]">
         <Reveal direction="up" amount={0.1}>
-        <div className="rounded-3xl border-2 border-roast-100 bg-white p-6 shadow-soft sm:p-8">
-          <h2 className="flex items-center gap-2 font-display text-xl font-extrabold text-cocoa">
-            <BsChatDots className="text-roast-600" /> Envoyez-nous un message
-          </h2>
-          {sent && (
-            <div className="mt-4 flex animate-pop items-center gap-2 rounded-2xl bg-emerald-100 p-4 text-sm font-bold text-emerald-600">
-              <BsCheckCircleFill /> Message envoyé ! On vous répondra sous 24 heures.
-            </div>
-          )}
-          <form onSubmit={submit} className="mt-6 grid gap-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="c-name" className="mb-1.5 block text-sm font-bold text-cocoa">
-                  Votre nom
-                </label>
-                <input
-                  id="c-name"
-                  type="text"
-                  required
-                  value={form.name}
-                  onChange={(e) => set('name', e.target.value)}
-                  placeholder="Bruno R."
-                  className="field"
-                />
-              </div>
-              <div>
-                <label htmlFor="c-email" className="mb-1.5 block text-sm font-bold text-cocoa">
-                  Votre e-mail
-                </label>
-                <input
-                  id="c-email"
-                  type="email"
-                  required
-                  value={form.email}
-                  onChange={(e) => set('email', e.target.value)}
-                  placeholder="vous@email.com"
-                  className="field"
-                />
-              </div>
-            </div>
-            <div>
-              <label htmlFor="c-subject" className="mb-1.5 block text-sm font-bold text-cocoa">
-                Sujet
-              </label>
-              <input
-                id="c-subject"
-                type="text"
-                value={form.subject}
-                onChange={(e) => set('subject', e.target.value)}
-                placeholder="Vente en gros, paniers de fête, croustillant en général…"
-                className="field"
-              />
-            </div>
-            <div>
-              <label htmlFor="c-message" className="mb-1.5 block text-sm font-bold text-cocoa">
-                Message
-              </label>
-              <textarea
-                id="c-message"
-                required
-                rows={5}
-                value={form.message}
-                onChange={(e) => set('message', e.target.value)}
-                placeholder="Dites-nous tout…"
-                className="field resize-none"
-              />
-            </div>
-            <button
-              type="submit"
-              className="justify-self-start rounded-full bg-gradient-to-r from-roast-700 to-roast-600 px-8 py-4 font-display text-lg font-bold text-white shadow-candy transition hover:-translate-y-0.5 active:scale-95"
-            >
-              Envoyer le message
-            </button>
-          </form>
+        <div className="flex flex-col overflow-hidden rounded-3xl border-2 border-roast-100 bg-white shadow-soft">
+          <div className="flex items-center justify-between gap-4 px-6 pt-6 sm:px-8">
+            <h2 className="flex items-center gap-2 font-display text-xl font-extrabold text-cocoa">
+              <BsGeoAlt className="text-roast-600" /> Nous trouver
+            </h2>
+            <span className="text-sm font-semibold text-cocoa-soft">Bouira, Cité 70 Logements</span>
+          </div>
+          <div className="mt-5 flex-1">
+            <iframe
+              title="BRNUTS — Bouira, Cité 70 Logements"
+              src="https://www.google.com/maps?q=Cit%C3%A9%2070%20Logements%2C%20Bouira%2C%20Alg%C3%A9rie&output=embed"
+              className="h-96 w-full border-0 sm:h-[520px]"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+          </div>
         </div>
         </Reveal>
 

@@ -266,7 +266,9 @@ export function Checkout() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-cocoa">{line.product.name}</p>
                   <p className="text-xs text-cocoa-soft">
-                    {line.qty} × {formatPrice(line.unitPrice)}
+                    {line.grams
+                      ? `${line.grams}g à ${formatPrice(line.pricePer100g ?? 0)} / 100g`
+                      : `${line.qty} × ${formatPrice(line.unitPrice)}`}
                   </p>
                 </div>
                 <span className="text-sm font-bold text-cocoa">{formatPrice(line.lineTotal)}</span>
@@ -284,14 +286,14 @@ export function Checkout() {
                 {form.fulfillment === 'pickup' ? 'Retrait' : 'Livraison'}
               </dt>
               <dd className="font-bold text-emerald-600">
-                {form.fulfillment === 'pickup' ? 'Gratuit' : '4,50 $'}
+                {form.fulfillment === 'pickup' ? 'Gratuit' : '608 DA'}
               </dd>
             </div>
           </dl>
           <div className="mt-4 flex justify-between border-t-2 border-dashed border-roast-200 pt-4">
             <span className="font-display font-extrabold text-cocoa">Total</span>
             <span className="font-display text-2xl font-extrabold text-roast-600">
-              {formatPrice(subtotal + (form.fulfillment === 'delivery' ? 4.5 : 0))}
+              {formatPrice(subtotal + (form.fulfillment === 'delivery' ? 608 : 0))}
             </span>
           </div>
           <p className="mt-3 flex gap-2 rounded-2xl bg-amber-100 p-3 text-xs font-semibold text-cocoa">

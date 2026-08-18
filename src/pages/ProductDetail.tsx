@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { BsCartFill, BsStarFill, BsInfoCircle, BsSearch } from 'react-icons/bs'
-import { CATEGORY_MAP, formatPrice, getProduct, relatedProducts } from '../data/products'
+import {
+  formatPrice,
+  WEIGHT_DEFAULT_GRAMS,
+  WEIGHT_MAX_GRAMS,
+  WEIGHT_MIN_GRAMS,
+  WEIGHT_SIZE_ID,
+} from '../data/products'
 import { useCart } from '../context/CartContext'
+import { useCatalog } from '../context/CatalogContext'
 import { ProductImage } from '../components/ProductImage'
 import { ProductCard } from '../components/ProductCard'
 import { QuantityPicker } from '../components/QuantityPicker'
@@ -12,20 +19,23 @@ import { cn } from '../lib/cn'
 
 export function ProductDetail() {
   const { id } = useParams()
+  const { categoryMap, getProduct, relatedProducts } = useCatalog()
   const product = getProduct(id ?? '')
   const { add } = useCart()
 
-  const [sizeId, setSizeId] = useState(product?.sizes[0].id ?? '')
+  const [sizeId, setSizeId] = useState(product?.sizes[0]?.id ?? '')
   const [flavorId, setFlavorId] = useState(product?.flavors[0].id ?? '')
   const [qty, setQty] = useState(1)
+  const [grams, setGrams] = useState(WEIGHT_DEFAULT_GRAMS)
   const [added, setAdded] = useState(false)
 
   useEffect(() => {
     if (!product) return
     window.scrollTo({ top: 0 })
-    setSizeId(product.sizes[0].id)
+    setSizeId(product.sizes[0]?.id ?? '')
     setFlavorId(product.flavors[0].id)
     setQty(1)
+    setGrams(WEIGHT_DEFAULT_GRAMS)
     setAdded(false)
   }, [product])
 
@@ -51,11 +61,14 @@ export function ProductDetail() {
     )
   }
 
-  const category = CATEGORY_MAP[product.category]
+  const category = categoryMap[product.category]
   const size = product.sizes.find((s) => s.id === sizeId) ?? product.sizes[0]
+  const weighted = Boolean(product.weighted)
+  const weightedPrice = Math.round((grams * (product.pricePer100g ?? 0)) / 100)
 
   const handleAdd = () => {
-    add(product, size.id, flavorId, qty)
+    if (weighted) add(product, WEIGHT_SIZE_ID, flavorId, 1, grams)
+    else add(product, size.id, flavorId, qty)
     setAdded(true)
     window.setTimeout(() => setAdded(false), 1600)
   }
@@ -139,38 +152,95 @@ export function ProductDetail() {
               </div>
             )}
 
-            {/* Size */}
-            <div className="mt-8">
-              <h2 className="font-display text-sm font-extrabold uppercase tracking-wide text-cocoa-soft">
-                Format
-              </h2>
-              <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                {product.sizes.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setSizeId(s.id)}
-                    className={cn(
-                      'rounded-2xl border-2 p-4 text-left transition',
-                      sizeId === s.id
-                        ? 'border-roast-400 bg-roast-50 shadow-soft'
-                        : 'border-roast-100 bg-white hover:border-roast-300',
-                    )}
-                  >
-                    <span className={cn('block text-sm font-bold', sizeId === s.id ? 'text-roast-600' : 'text-cocoa')}>
-                      {s.label}
-                    </span>
-                    <span className="mt-1 block font-display text-lg font-bold text-roast-600">
-                      {formatPrice(s.price)}
-                    </span>
-                  </button>
-                ))}
+            {/* Size / Weight */}
+            {weighted ? (
+              <div className="mt-8">
+                <h2 className="font-display text-sm font-extrabold uppercase tracking-wide text-cocoa-soft">
+                  Quantité en grammes
+                </h2>
+                <div className="mt-3 flex flex-wrap items-center gap-4">
+                  <div className="inline-flex select-none items-center gap-1 rounded-2xl bg-roast-50 p-1">
+                    <button
+                      type="button"
+                      onClick={() => setGrams((g) => Math.max(WEIGHT_MIN_GRAMS, g - 10))}
+                      disabled={grams <= WEIGHT_MIN_GRAMS}
+                      aria-label="Retirer 10 grammes"
+                      className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-roast-200 bg-white font-display text-xl font-bold text-roast-600 transition hover:bg-roast-100 active:scale-90 disabled:cursor-not-allowed disabled:opacity-30"
+                    >
+                      −
+                    </button>
+                    <div className="flex items-center gap-1 px-1">
+                      <input
+                        type="number"
+                        value={grams}
+                        min={WEIGHT_MIN_GRAMS}
+                        max={WEIGHT_MAX_GRAMS}
+                        step={10}
+                        onChange={(e) => {
+                          const v = Number(e.target.value)
+                          if (Number.isFinite(v)) setGrams(Math.min(WEIGHT_MAX_GRAMS, Math.max(WEIGHT_MIN_GRAMS, Math.round(v / 10) * 10 || WEIGHT_MIN_GRAMS)))
+                        }}
+                        className="w-20 bg-transparent text-center font-display text-lg font-bold text-cocoa tabular-nums focus:outline-none"
+                        aria-label="Quantité en grammes"
+                      />
+                      <span className="font-display text-lg font-bold text-cocoa-soft">g</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setGrams((g) => Math.min(WEIGHT_MAX_GRAMS, g + 10))}
+                      disabled={grams >= WEIGHT_MAX_GRAMS}
+                      aria-label="Ajouter 10 grammes"
+                      className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-roast-200 bg-white font-display text-xl font-bold text-roast-600 transition hover:bg-roast-100 active:scale-90 disabled:cursor-not-allowed disabled:opacity-30"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <div className="rounded-2xl bg-amber-100 px-4 py-2.5">
+                    <p className="font-display text-lg font-extrabold text-roast-700">
+                      {formatPrice(weightedPrice)}
+                    </p>
+                    <p className="text-xs font-semibold text-cocoa-soft">
+                      {formatPrice(product.pricePer100g ?? 0)} / 100g
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-3 text-xs font-semibold text-cocoa-soft">
+                  Minimum : {WEIGHT_MIN_GRAMS}g · maximum : {WEIGHT_MAX_GRAMS}g
+                </p>
               </div>
-            </div>
+            ) : (
+              <div className="mt-8">
+                <h2 className="font-display text-sm font-extrabold uppercase tracking-wide text-cocoa-soft">
+                  Format
+                </h2>
+                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                  {product.sizes.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setSizeId(s.id)}
+                      className={cn(
+                        'rounded-2xl border-2 p-4 text-left transition',
+                        sizeId === s.id
+                          ? 'border-roast-400 bg-roast-50 shadow-soft'
+                          : 'border-roast-100 bg-white hover:border-roast-300',
+                      )}
+                    >
+                      <span className={cn('block text-sm font-bold', sizeId === s.id ? 'text-roast-600' : 'text-cocoa')}>
+                        {s.label}
+                      </span>
+                      <span className="mt-1 block font-display text-lg font-bold text-roast-600">
+                        {formatPrice(s.price)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Add to cart */}
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <QuantityPicker value={qty} onChange={setQty} />
+              {!weighted && <QuantityPicker value={qty} onChange={setQty} />}
               <button
                 type="button"
                 onClick={handleAdd}
@@ -182,7 +252,9 @@ export function ProductDetail() {
                 )}
               >
                 <BsCartFill />
-                {added ? 'Ajouté au panier !' : `Ajouter au panier · ${formatPrice(size.price * qty)}`}
+                {added
+                  ? 'Ajouté au panier !'
+                  : `Ajouter au panier · ${formatPrice(weighted ? weightedPrice : size.price * qty)}`}
               </button>
             </div>
 
