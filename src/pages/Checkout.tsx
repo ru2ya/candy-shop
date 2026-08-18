@@ -190,7 +190,7 @@ export function Checkout() {
               >
                 <BsTruck className="mx-auto text-3xl text-roast-600" />
                 <span className="mt-2 block font-display font-bold text-cocoa">Livraison</span>
-                <span className="text-xs text-cocoa-soft">4,50 $ · à Bouira</span>
+                <span className="text-xs text-cocoa-soft">608 DA · à Bouira</span>
               </button>
             </div>
 

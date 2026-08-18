@@ -87,6 +87,7 @@
 
   body {
     @apply bg-cream font-sans text-cocoa antialiased;
+    overflow-x: clip;
   }
 
   ::selection {

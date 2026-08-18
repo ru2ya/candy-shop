@@ -76,16 +76,16 @@ export function ProductDetail() {
   return (
     <main>
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <nav className="text-sm font-semibold text-cocoa-soft">
+        <nav className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-cocoa-soft">
           <Link to="/" className="hover:text-roast-600">Accueil</Link>
-          <span className="mx-2">›</span>
+          <span>›</span>
           <Link to="/shop" className="hover:text-roast-600">Boutique</Link>
-          <span className="mx-2">›</span>
+          <span>›</span>
           <Link to={`/shop?category=${product.category}`} className="hover:text-roast-600">
-            {category.label}
+            {category?.label ?? product.category}
           </Link>
-          <span className="mx-2">›</span>
-          <span className="text-cocoa">{product.name}</span>
+          <span>›</span>
+          <span className="min-w-0 truncate text-cocoa">{product.name}</span>
         </nav>
 
         <div key={product.id} className="mt-6 grid gap-10 lg:grid-cols-2">
@@ -113,7 +113,7 @@ export function ProductDetail() {
               )}
             </div>
 
-            <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-cocoa sm:text-5xl">
+            <h1 className="mt-3 break-words font-display text-3xl font-extrabold tracking-tight text-cocoa sm:text-4xl lg:text-5xl">
               {product.name}
             </h1>
             <p className="mt-2 text-lg text-cocoa-soft">{product.tagline}</p>

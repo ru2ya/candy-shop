@@ -83,8 +83,8 @@ export function ProductCard({ product, className }: ProductCardProps) {
           {product.name}
         </h3>
         <p className="line-clamp-2 text-sm text-cocoa-soft">{product.tagline}</p>
-        <div className="mt-auto flex items-end justify-between pt-2">
-          <div>
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-2">
+          <div className="min-w-0">
             <p className="text-[11px] font-semibold text-cocoa-soft">
               {weighted ? 'Vendu au poids' : defaultSize.label}
             </p>

@@ -18,9 +18,9 @@ const HERO_LINES = [
 
 const HERO_CHIPS = [
   { icon: GiPeanut, label: 'Torréfié chaque jour', className: 'left-0 top-24' },
-  { icon: GiChiliPepper, label: 'Feu direct', className: '-right-3 top-2' },
+  { icon: GiChiliPepper, label: 'Feu direct', className: '-right-3 top-2 hidden sm:flex' },
   { icon: GiChipsBag, label: 'Ultra-croquant', className: '-left-4 -bottom-6' },
-  { icon: GiSodaCan, label: 'Glacé', className: 'bottom-6 -right-2' },
+  { icon: GiSodaCan, label: 'Glacé', className: 'bottom-6 -right-2 hidden sm:flex' },
 ]
 
 export function Home() {
@@ -98,7 +98,7 @@ export function Home() {
           {/* Left: headline */}
           <div>
             <motion.h1
-              className="mt-2 font-display text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl"
+              className="mt-2 font-display text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-6xl lg:text-7xl"
               variants={staggerContainer(0.14, 0.1)}
               initial="hidden"
               animate="show"
